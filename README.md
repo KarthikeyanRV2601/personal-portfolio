@@ -107,12 +107,20 @@ Use a Node-capable Next.js host, such as Vercel or a server running `npm run bui
 - `public/KarthikeyanRV_Resume.pdf`: downloadable résumé.
 - `src/app/data/site.json`: `showBlogs` temporarily disables Blogs without deleting its content.
 
-The contact form separately requires `EMAIL_USER` and `EMAIL_PASS` for the existing Gmail transport.
+## Contact form
+
+Set these server-only values in `.env.local` for local use and in the production [Netlify environment variables](https://docs.netlify.com/build/environment-variables/overview/) with the Functions scope. Restart locally or redeploy after changes.
+
+- `EMAIL_USER` is the full Gmail sender address.
+- `EMAIL_PASS` is a [Google app password](https://support.google.com/accounts/answer/185833?hl=en) for that account. Enable two-step verification first. Keep the password out of Git and browser code.
+
+`GET /api/sendEmail` reports only whether the settings are present. It does not test Gmail authentication or send mail. The form sends one message to `contactEmail` in `src/app/data/contactPage.json`. Reply goes to the visitor. If the settings are missing, the form opens a draft for the visitor to send in their own email app. A failed submission preserves the draft.
 
 ## Validation
 
 ```bash
 npm run lint
+npm run test:contact
 npm run test:chat
 npm run build -- --webpack
 ```

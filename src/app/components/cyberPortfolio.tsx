@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import aboutMeData from "../data/aboutMe.json";
 import experienceData from "../data/experience.json";
 import projectData from "../data/project.json";
@@ -11,6 +11,7 @@ import skillsData from "../data/skills.json";
 import contactPageData from "../data/contactPage.json";
 import resumeDataRaw from "../data/resume.json";
 import PortfolioChat from "./portfolioChat";
+import { contactDraft, contactLimits, submitContact, validateContactForm } from "../../lib/contact";
 import { projectElementId } from "../../lib/portfolioChat";
 import ThemeSwitcher from "./interactibles/themeSwitcher";
 import styles from "./cyberPortfolio.module.css";
@@ -86,15 +87,17 @@ export default function CyberPortfolio() {
   );
   const blogs = blogsData.data;
   const resume = resumeDataRaw.data;
-  const { interestsDropDownData, projectTimeData } = contactPageData;
+  const { contactEmail, interestsDropDownData, projectTimeData } = contactPageData;
 
   const [darkMode, setDarkMode] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [portraitOn, setPortraitOn] = useState(true);
   const [activeSection, setActiveSection] = useState("home");
   const [projectImageIndex, setProjectImageIndex] = useState<Record<string, number>>({});
-  const [formStatus, setFormStatus] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const checkedContact = useRef(false);
+  const [useMailApp, setUseMailApp] = useState(false);
+  const [formStatus, setFormStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const isSubmitting = formStatus === "sending";
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const initialContactData: ContactPageData = useMemo(
@@ -175,91 +178,51 @@ export default function CyberPortfolio() {
     },
   ];
 
-  const validateContactForm = (data: ContactPageData) => {
-    const errors: Record<string, string> = {};
-
-    if (!data.name.value.trim()) {
-      errors.name = "Name is required.";
-    } else if (data.name.value.trim().length < 2) {
-      errors.name = "Name must be at least 2 characters.";
+  const checkContact = async () => {
+    if (checkedContact.current) return;
+    checkedContact.current = true;
+    try {
+      const response = await fetch("/api/sendEmail", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (response.ok && (await response.json())?.configured === false) setUseMailApp(true);
+    } catch {
+      // A failed availability check should not block a real submission.
     }
-
-    if (!data.email.value.trim()) {
-      errors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.value)) {
-      errors.email = "Invalid email format.";
-    }
-
-    if (!data.interest.value.trim()) {
-      errors.interest = "Interest is required.";
-    }
-
-    if (!data.projectTime.value.trim()) {
-      errors.projectTime = "Project timeline is required.";
-    }
-
-    if (!data.message.value.trim()) {
-      errors.message = "Message is required.";
-    }
-
-    return errors;
   };
 
   const handleInputChange = (
-    field: ContactFormFieldType,
+    field: keyof ContactPageData,
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    const value = event.target.value;
-    setContactData((previous) => {
-      const nextData: ContactPageData = {
-        ...previous,
-        name: { ...previous.name },
-        email: { ...previous.email },
-        interest: { ...previous.interest },
-        projectTime: { ...previous.projectTime },
-        message: { ...previous.message },
-      };
-
-      if (field === ContactFormFieldType.NAME) nextData.name.value = value;
-      if (field === ContactFormFieldType.EMAIL) nextData.email.value = value;
-      if (field === ContactFormFieldType.INTEREST) nextData.interest.value = value;
-      if (field === ContactFormFieldType.TIME) nextData.projectTime.value = value;
-      if (field === ContactFormFieldType.MESSAGE) nextData.message.value = value;
-
-      setFormErrors(validateContactForm(nextData));
-      return nextData;
-    });
+    const next = { ...contactData, [field]: { ...contactData[field], value: event.target.value } };
+    setContactData(next);
+    setFormStatus("idle");
+    if (Object.keys(formErrors).length) setFormErrors(validateContactForm(next).errors);
   };
 
   const handleContactSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const errors = validateContactForm(contactData);
+    if (isSubmitting) return;
+    const { values, errors } = validateContactForm(contactData);
     setFormErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      setFormStatus("Please fix the highlighted fields.");
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      setFormStatus("idle");
+      const field = event.currentTarget.elements.namedItem(firstError);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+    if (useMailApp) {
+      window.location.href = contactDraft(values);
       return;
     }
 
-    setFormStatus("Sending...");
-    setIsSubmitting(true);
+    setFormStatus("sending");
     try {
-      const response = await fetch("/api/sendEmail", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(contactData),
-      });
-
-      if (!response.ok) {
-        throw new Error("Request failed");
-      }
-
-      setFormStatus("Email sent successfully!");
+      await submitContact(contactData);
+      setFormStatus("sent");
       setContactData(initialContactData);
-      setFormErrors({});
     } catch {
-      setFormStatus("Failed to send email. Please try again, or email me directly.");
-    } finally {
-      setIsSubmitting(false);
+      setFormStatus("failed");
     }
   };
 
@@ -576,7 +539,7 @@ export default function CyberPortfolio() {
         <div className={styles.contactCard}>
           <div className={styles.contactHeader}>
             <h2 className={styles.sectionHeading}>LET’S<br /><span className={styles.headingAccent}>TALK.</span></h2>
-            <a href="mailto:karthikeyan.r.v.2601@gmail.com" className={styles.contactEmail}>karthikeyan.r.v.2601@gmail.com ↗</a>
+            <a href={`mailto:${contactEmail}`} className={styles.contactEmail}>{contactEmail} ↗</a>
             <p className={styles.contactCopy}>Hyderabad, India</p>
             <div className={styles.beyondWorkBlock}>
               <h3>Interests</h3>
@@ -594,17 +557,21 @@ export default function CyberPortfolio() {
               ))}
             </div>
 
-            <form className={styles.contactForm} onSubmit={handleContactSubmit}>
+            <form className={styles.contactForm} method="post" action="/api/sendEmail" onFocus={checkContact} onSubmit={handleContactSubmit} noValidate>
               <div className={styles.formGrid}>
                 <label className={styles.formField}>
                   <span>Name</span>
                   <input
                     type="text"
                     autoComplete="name"
+                    name="name"
+                    disabled={isSubmitting}
+                    required
+                    maxLength={contactLimits.name}
                     aria-invalid={Boolean(formErrors.name)}
                     aria-describedby={formErrors.name ? "contact-name-error" : undefined}
                     value={contactData.name.value}
-                    onChange={(event) => handleInputChange(ContactFormFieldType.NAME, event)}
+                    onChange={(event) => handleInputChange("name", event)}
                     placeholder="Your name"
                   />
                   {formErrors.name ? <small id="contact-name-error">{formErrors.name}</small> : null}
@@ -615,10 +582,14 @@ export default function CyberPortfolio() {
                   <input
                     type="email"
                     autoComplete="email"
+                    name="email"
+                    disabled={isSubmitting}
+                    required
+                    maxLength={contactLimits.email}
                     aria-invalid={Boolean(formErrors.email)}
                     aria-describedby={formErrors.email ? "contact-email-error" : undefined}
                     value={contactData.email.value}
-                    onChange={(event) => handleInputChange(ContactFormFieldType.EMAIL, event)}
+                    onChange={(event) => handleInputChange("email", event)}
                     placeholder="you@example.com"
                   />
                   {formErrors.email ? <small id="contact-email-error">{formErrors.email}</small> : null}
@@ -627,10 +598,13 @@ export default function CyberPortfolio() {
                 <label className={styles.formField}>
                   <span>Interest</span>
                   <select
+                    name="interest"
+                    disabled={isSubmitting}
+                    required
                     aria-invalid={Boolean(formErrors.interest)}
                     aria-describedby={formErrors.interest ? "contact-interest-error" : undefined}
                     value={contactData.interest.value}
-                    onChange={(event) => handleInputChange(ContactFormFieldType.INTEREST, event)}
+                    onChange={(event) => handleInputChange("interest", event)}
                   >
                     {interestsDropDownData.data.map((interest) => (
                       <option key={interest.id} value={interest.value}>
@@ -644,10 +618,13 @@ export default function CyberPortfolio() {
                 <label className={styles.formField}>
                   <span>Project Timeline</span>
                   <select
+                    name="projectTime"
+                    disabled={isSubmitting}
+                    required
                     aria-invalid={Boolean(formErrors.projectTime)}
                     aria-describedby={formErrors.projectTime ? "contact-projectTime-error" : undefined}
                     value={contactData.projectTime.value}
-                    onChange={(event) => handleInputChange(ContactFormFieldType.TIME, event)}
+                    onChange={(event) => handleInputChange("projectTime", event)}
                   >
                     {projectTimeData.data.map((timeline) => (
                       <option key={timeline.id} value={timeline.value}>
@@ -662,10 +639,14 @@ export default function CyberPortfolio() {
               <label className={styles.formField}>
                 <span>Message</span>
                 <textarea
+                  name="message"
+                  disabled={isSubmitting}
+                  required
+                  maxLength={contactLimits.message}
                   aria-invalid={Boolean(formErrors.message)}
-                    aria-describedby={formErrors.message ? "contact-message-error" : undefined}
-                    value={contactData.message.value}
-                  onChange={(event) => handleInputChange(ContactFormFieldType.MESSAGE, event)}
+                  aria-describedby={formErrors.message ? "contact-message-error" : undefined}
+                  value={contactData.message.value}
+                  onChange={(event) => handleInputChange("message", event)}
                   rows={5}
                   placeholder="Your message..."
                 />
@@ -673,9 +654,15 @@ export default function CyberPortfolio() {
               </label>
 
               <button type="submit" className={styles.primaryButton} disabled={isSubmitting}>
-                {isSubmitting ? "Sending..." : "Send message ↗"}
+                {isSubmitting ? "Sending…" : useMailApp ? "Open email app ↗" : "Send message ↗"}
               </button>
-              {formStatus ? <p role="status" className={styles.formStatus}>{formStatus}</p> : null}
+              <div role="status" className={styles.formStatus}>
+                {formStatus === "sent" && "Message sent. Thanks for reaching out!"}
+                {formStatus === "failed" && (
+                  <>Delivery unconfirmed. Try again or <a href={contactDraft(validateContactForm(contactData).values)}>open your draft in your email app</a>.</>
+                )}
+                {useMailApp && formStatus === "idle" && "Your draft will open in your email app. Press Send there."}
+              </div>
             </form>
           </div>
         </div>
