@@ -6,6 +6,7 @@ export interface ProjectData {
     description: string;
     technologies: string[];
     projectImages: string[];
+    imageCaptions?: string[];
     url: string;
 }
 

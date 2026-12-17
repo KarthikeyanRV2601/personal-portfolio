@@ -14,9 +14,9 @@ import PortfolioChat from "./portfolioChat";
 import { projectElementId } from "../../lib/portfolioChat";
 import ThemeSwitcher from "./interactibles/themeSwitcher";
 import styles from "./cyberPortfolio.module.css";
-import { ContactFormFieldType, ContactPageData } from "../types";
+import { ContactFormFieldType, ContactPageData, ProjectData } from "../types";
 
-const projectPriority = new Map([["JobBuddy", 0], ["Vortex AI", 1], ["Cloud PMS - OPERA Cloud", 2]]);
+const projectPriority = new Map([["The Daily Supply", 0], ["JobBuddy", 1], ["Vortex AI", 2], ["Cloud PMS - OPERA Cloud", 3]]);
 
 const githubLink = "https://github.com/KarthikeyanRV2601";
 
@@ -81,8 +81,8 @@ const renderSocialIcon = (icon: SocialIcon) => {
 export default function CyberPortfolio() {
   const about = aboutMeData.data;
   const experiences = experienceData.data;
-  const projects = [...projectData.data].sort(
-    (left, right) => (projectPriority.get(left.title) ?? 3) - (projectPriority.get(right.title) ?? 3)
+  const projects: ProjectData[] = [...projectData.data].sort(
+    (left, right) => (projectPriority.get(left.title) ?? 4) - (projectPriority.get(right.title) ?? 4)
   );
   const blogs = blogsData.data;
   const resume = resumeDataRaw.data;
@@ -460,6 +460,7 @@ export default function CyberPortfolio() {
           {projects.map((project, index) => {
             const activeIndex = projectImageIndex[project.title] ?? 0;
             const imageCount = project.projectImages.length;
+            const imageCaption = project.imageCaptions?.[activeIndex];
 
             return (
               <article id={projectElementId(project.title)} key={project.title} className={styles.projectCard}>
@@ -484,7 +485,7 @@ export default function CyberPortfolio() {
                   <div className={styles.projectImageWrap}>
                     <Image
                       src={`/resources/images/projects/${project.projectImages[activeIndex]}`}
-                      alt={`${project.title} preview ${activeIndex + 1}`}
+                      alt={imageCaption ? `${project.title}: ${imageCaption}` : `${project.title} preview ${activeIndex + 1}`}
                       fill
                       sizes="(max-width: 700px) 90vw, 42vw"
                       className={styles.projectImage}
@@ -515,6 +516,7 @@ export default function CyberPortfolio() {
                       </button>
                     </div>
                   ) : null}
+                  {imageCaption ? <p className={styles.projectImageCaption} aria-live="polite">{imageCaption}</p> : null}
                   <a className={styles.imageLink} href={`/resources/images/projects/${project.projectImages[activeIndex]}`} target="_blank" rel="noreferrer" aria-label={`Open full-size image ${activeIndex + 1} for ${project.title}`}>Open full-size ↗</a>
                 </div>
               </article>

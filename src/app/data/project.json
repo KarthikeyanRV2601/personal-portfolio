@@ -1,6 +1,39 @@
 {
   "data": [
     {
+      "title": "The Daily Supply",
+      "role": "Full-stack Developer / Agentic AI Commerce",
+      "start": "2026",
+      "end": "Present",
+      "description": "An ecommerce demo built with Python, SQLite, and vanilla JavaScript. A shopping assistant shares the bag with the storefront, executes eight validated tools, and supports an optional Groq planner using GPT-OSS 20B. Includes single-use coupons, reviewed demo payments, saved receipts, and admin reporting, with transactional checkout and retry-safe actions.",
+      "technologies": [
+        "python",
+        "sqlite",
+        "javascript",
+        "groq",
+        "ai",
+        "html",
+        "css"
+      ],
+      "projectImages": [
+        "daily-supply/responsive-mockup.jpg",
+        "daily-supply/catalog.jpg",
+        "daily-supply/shopping-assistant.jpg",
+        "daily-supply/checkout-review.jpg",
+        "daily-supply/admin-report.jpg",
+        "daily-supply/mobile-mockup.jpg"
+      ],
+      "imageCaptions": [
+        "Laptop and phone storefront mockup",
+        "Product catalog with search, filters, and stock status",
+        "Offline shopping assistant updating the shared bag",
+        "Demo checkout: review the order before confirming payment",
+        "Admin report with orders, revenue, and coupon totals",
+        "Phone mockups: storefront and shared shopping bag"
+      ],
+      "url": "https://github.com/KarthikeyanRV2601/agentic-ai-commerce"
+    },
+    {
       "title": "Cloud PMS - OPERA Cloud",
       "role": "Framework Developer, Full Stack Engineer",
       "start": "September 2022",

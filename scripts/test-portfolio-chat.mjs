@@ -20,6 +20,7 @@ const { runPortfolioAgent, validateMessages, searchPortfolio } = await load('ser
 const { ChatBudget, ChatError } = await load('server/chatLimits.js');
 const { isChatReply, projectElementId } = await load('lib/portfolioChat.js');
 const handler = (await load('pages/api/chat.js')).default;
+const projectCatalog = JSON.parse(fs.readFileSync(path.resolve('src/app/data/project.json'), 'utf8')).data;
 const prompt = [{ role: 'user', content: 'Show me AI projects' }];
 const answer = parts => new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
 
@@ -36,6 +37,48 @@ test('search retrieves actual AI work and does not fabricate unmatched records',
   assert.deepEqual(searchPortfolio('unlistedspaceshiptechnology'), []);
   assert.equal(searchPortfolio('Can I see his résumé?')[0].id, 'education');
   assert.deepEqual(searchPortfolio('Can I see it please'), []);
+});
+
+test('commerce questions retrieve The Daily Supply from the real project catalog', () => {
+  const project = projectCatalog.find(item => item.title === 'The Daily Supply');
+  assert(project, 'The Daily Supply must be present in the portfolio JSON');
+  for (const query of ['The Daily Supply ecommerce cart coupons checkout', 'ecommerce cart coupons checkout']) {
+    const record = searchPortfolio(query).find(item => item.title === project.title);
+    assert(record, `Missing commerce project evidence for: ${query}`);
+    assert.equal(record.id, 'project-the-daily-supply');
+    assert.equal(record.section, 'projects');
+    assert(record.text.includes(project.description));
+  }
+});
+
+test('model can prepare a Daily Supply project link with catalog-backed sources', async () => {
+  const project = projectCatalog.find(item => item.title === 'The Daily Supply');
+  assert(project, 'The Daily Supply must be present in the portfolio JSON');
+  const requests = [];
+  const reply = await runPortfolioAgent([{ role: 'user', content: 'Show me The Daily Supply ecommerce cart, coupons, and checkout project' }], {
+    apiKey: 'unit-test-key',
+    fetcher: async (_url, init) => {
+      const payload = JSON.parse(init.body);
+      requests.push(payload);
+      const declaration = payload.tools[0].functionDeclarations.find(tool => tool.name === 'prepare_project_link');
+      assert(declaration.parameters.properties.title.enum.includes(project.title));
+      assert(payload.systemInstruction.parts[0].text.includes('"title":"The Daily Supply"'));
+      if (requests.length === 1) {
+        return answer([{ functionCall: { id: 'daily-supply-link', name: 'prepare_project_link', args: { title: project.title } } }]);
+      }
+      const result = payload.contents.at(-1).parts[0].functionResponse;
+      assert.equal(result.id, 'daily-supply-link');
+      assert.equal(result.response.result.preparedLink, project.title);
+      assert.equal(result.response.result.navigationPerformed, false);
+      return answer([{ text: `${project.description} Use the button below to view it.` }]);
+    },
+  });
+  assert.equal(requests.length, 2);
+  assert.deepEqual(reply.actions, [{ kind: 'project', target: 'project-the-daily-supply', label: 'View The Daily Supply' }]);
+  const source = reply.sources.find(item => item.title === project.title);
+  assert.deepEqual(source, { id: 'project-the-daily-supply', title: project.title, section: 'projects' });
+  assert(reply.message.includes(project.description));
+  assert(isChatReply(reply));
 });
 
 test('model performs search, selects project, and answers with evidence; signatures survive', async () => {

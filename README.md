@@ -4,6 +4,14 @@ A Next.js / React portfolio with a grunge print aesthetic: distressed headlines,
 
 **[Live portfolio](https://karthikeyan-r-v-portfolio.netlify.app)** · Built with Next.js, React, and TypeScript. This is a responsive web application, available directly in a mobile browser.
 
+## Featured project — The Daily Supply
+
+[The Daily Supply](https://github.com/KarthikeyanRV2601/agentic-ai-commerce) appears first in Selected Work. It is a Python / SQLite ecommerce demo with a shared shopping bag, validated shopping tools, optional Groq planning, coupon rewards, reviewed demo checkout, and admin reporting.
+
+[![The Daily Supply storefront on laptop and phone](public/resources/images/projects/daily-supply/responsive-mockup.jpg)](https://github.com/KarthikeyanRV2601/agentic-ai-commerce)
+
+The portfolio gallery includes six original screenshots and device mockups from the public showcase: responsive storefront, catalog, offline shopping chat, checkout review, reporting, and mobile layouts. Payments are simulated; the captures do not verify live model inference. See the [media source manifest](docs/daily-supply-media.md) for original asset paths and the reviewed source revision.
+
 ## Desktop preview
 
 ![Desktop portfolio with distressed typography and record-sleeve artwork](docs/screenshots/desktop-home.jpg)
