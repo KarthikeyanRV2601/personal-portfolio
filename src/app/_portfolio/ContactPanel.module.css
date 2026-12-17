@@ -1,0 +1,110 @@
+.form {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--text-color);
+  font-family: var(--font-body), sans-serif;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px clamp(20px, 5cqi, 40px);
+  align-items: start;
+}
+
+.fields label {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.fields label > span {
+  color: var(--text-muted);
+  font: 12px/1.4 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  transition: color 200ms;
+}
+
+.fields label:focus-within > span { color: var(--color-accent); }
+.message { grid-column: 1 / -1; }
+
+.fields :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0 12px;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: 400 clamp(16px, 2.8cqi, 19px)/1.45 var(--font-body), sans-serif;
+  letter-spacing: -.018em;
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) left bottom / 0 1px no-repeat,
+    linear-gradient(var(--line-color), var(--line-color)) left bottom / 100% 1px no-repeat;
+  transition: background-size 300ms cubic-bezier(.4, 0, .1, 1);
+  caret-color: var(--color-accent);
+}
+
+.fields :is(input, textarea, select):focus,
+.fields label:hover :is(input, textarea, select) {
+  background-size: 100% 1px, 100% 1px;
+}
+
+.fields :is(input, textarea, select):focus-visible {
+  outline: 1px dashed var(--text-muted);
+  outline-offset: 4px;
+}
+
+.fields :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+.fields select { cursor: pointer; }
+.fields option { background: var(--surface-color); color: var(--text-color); }
+.fields textarea { min-height: 100px; resize: vertical; }
+.fields small { font-size: 14px; line-height: 1.5; color: var(--color-danger); }
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-top: 32px;
+}
+
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  min-height: 48px;
+  padding: 12px 19px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--text-color);
+  color: var(--background-color);
+  font: 500 16px/1.3 var(--font-body), sans-serif;
+  cursor: pointer;
+  transition: background-color 200ms, color 200ms, border-color 200ms;
+}
+
+.actions button:disabled { opacity: .65; cursor: wait; }
+.actions button:is(:hover, :focus-visible):enabled {
+  background-color: var(--surface-color);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.actions [role="status"] {
+  flex: 1 1 220px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.actions [role="status"]:empty { flex-basis: 0; }
+.actions a { color: var(--text-color); text-underline-offset: .2em; }
+.actions a:hover { color: var(--color-accent); }
+
+@container (max-width: 555px) {
+  .fields { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .actions { margin-top: 26px; }
+}

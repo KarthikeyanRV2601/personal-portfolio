@@ -1,7 +1,1 @@
-import CyberPortfolio from "./components/cyberPortfolio";
-
-export default function Home() {
-  return (
-    <CyberPortfolio />
-  );
-}
+export { default } from "./_portfolio/Portfolio";

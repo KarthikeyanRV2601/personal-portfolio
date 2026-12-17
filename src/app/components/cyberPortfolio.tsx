@@ -654,7 +654,7 @@ export default function CyberPortfolio() {
               </label>
 
               <button type="submit" className={styles.primaryButton} disabled={isSubmitting}>
-                {isSubmitting ? "Sending…" : useMailApp ? "Open email app ↗" : "Send message ↗"}
+                {isSubmitting ? "Sending…" : "Send"}
               </button>
               <div role="status" className={styles.formStatus}>
                 {formStatus === "sent" && "Message sent. Thanks for reaching out!"}

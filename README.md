@@ -1,55 +1,51 @@
 # Karthikeyan R. V. — Portfolio
 
-A Next.js / React portfolio with a grunge print aesthetic: distressed headlines, record-sleeve artwork, charcoal and paper themes, a small interactive television portrait, and a Gemini-powered portfolio assistant.
+I build full-stack products and AI workflows. This is my portfolio, built with Next.js, React, and TypeScript.
 
-**[Live portfolio](https://karthikeyan-r-v-portfolio.netlify.app)** · Built with Next.js, React, and TypeScript. This is a responsive web application, available directly in a mobile browser.
+**[Live portfolio](https://karthikeyan-r-v-portfolio.netlify.app/)** · [Selected work](https://karthikeyan-r-v-portfolio.netlify.app/#projects) · [Résumé](public/KarthikeyanRV_Resume.pdf)
 
-## Featured project — The Daily Supply
-
-[The Daily Supply](https://github.com/KarthikeyanRV2601/agentic-ai-commerce) appears first in Selected Work. It is a Python / SQLite ecommerce demo with a shared shopping bag, validated shopping tools, optional Groq planning, coupon rewards, reviewed demo checkout, and admin reporting.
-
-[![The Daily Supply storefront on laptop and phone](public/resources/images/projects/daily-supply/responsive-mockup.jpg)](https://github.com/KarthikeyanRV2601/agentic-ai-commerce)
-
-The portfolio gallery includes six original screenshots and device mockups from the public showcase: responsive storefront, catalog, offline shopping chat, checkout review, reporting, and mobile layouts. Payments are simulated; the captures do not verify live model inference. See the [media source manifest](docs/daily-supply-media.md) for original asset paths and the reviewed source revision.
-
-## Desktop preview
-
-![Desktop portfolio with distressed typography and record-sleeve artwork](docs/screenshots/desktop-home.jpg)
+[![Desktop homepage with an interactive knot drawn in blue and silver threads](docs/screenshots/desktop-home.jpg)](https://karthikeyan-r-v-portfolio.netlify.app/)
 
 ## Mobile walkthrough
 
-Screenshots of the redesigned application at a 390 × 844 CSS-pixel viewport, presented in illustrative iPhone-style frames. These are mobile browser captures, not a native iOS app. Open any image for a larger view.
+I captured these screens in Chrome at 390 × 844 CSS pixels and placed them in iPhone mockups. Select a phone to open its original screenshot, or [view all six together](docs/screenshots/mobile-preview.jpg).
 
 <table>
   <tr>
     <th>Home</th>
+    <th>Selected work</th>
     <th>About</th>
+  </tr>
+  <tr>
+    <td><a href="docs/screenshots/mobile/mobile-home.jpg"><img src="docs/screenshots/mobile-home-iphone.png" width="250" alt="Dark homepage with the animated blue knot"></a></td>
+    <td><a href="docs/screenshots/mobile/mobile-projects.jpg"><img src="docs/screenshots/mobile-projects-iphone.png" width="250" alt="The Daily Supply with the project picker and image controls"></a></td>
+    <td><a href="docs/screenshots/mobile/mobile-about.jpg"><img src="docs/screenshots/mobile-about-iphone.png" width="250" alt="About section with a small television portrait"></a></td>
+  </tr>
+  <tr>
     <th>AI skills</th>
+    <th>Assistant</th>
+    <th>Light theme</th>
   </tr>
   <tr>
-    <td><a href="docs/screenshots/mobile-home-iphone.png"><img src="docs/screenshots/mobile-home-iphone.png" width="250" alt="Mobile home screen with distressed typography, record artwork, and project navigation"></a></td>
-    <td><a href="docs/screenshots/mobile-about-iphone.png"><img src="docs/screenshots/mobile-about-iphone.png" width="250" alt="Mobile About section with an interactive retro television portrait"></a></td>
-    <td><a href="docs/screenshots/mobile-skills-iphone.png"><img src="docs/screenshots/mobile-skills-iphone.png" width="250" alt="Mobile skills section highlighting agentic AI and retrieval"></a></td>
-  </tr>
-  <tr>
-    <th>Project gallery</th>
-    <th>Paper theme</th>
-    <th>Portfolio assistant</th>
-  </tr>
-  <tr>
-    <td><a href="docs/screenshots/mobile-projects-iphone.png"><img src="docs/screenshots/mobile-projects-iphone.png" width="250" alt="Mobile project gallery with screenshot navigation controls"></a></td>
-    <td><a href="docs/screenshots/mobile-light-iphone.png"><img src="docs/screenshots/mobile-light-iphone.png" width="250" alt="Mobile home screen in the paper theme"></a></td>
-    <td><a href="docs/screenshots/mobile-chat-iphone.png"><img src="docs/screenshots/mobile-chat-iphone.png" width="250" alt="Mobile Gemini portfolio assistant showing its initial interface"></a></td>
+    <td><a href="docs/screenshots/mobile/mobile-skills.jpg"><img src="docs/screenshots/mobile-skills-iphone.png" width="250" alt="Expanded Agentic AI and retrieval skills"></a></td>
+    <td><a href="docs/screenshots/mobile/mobile-chat.jpg"><img src="docs/screenshots/mobile-chat-iphone.png" width="250" alt="Gemini portfolio assistant with suggested questions"></a></td>
+    <td><a href="docs/screenshots/mobile/mobile-light.jpg"><img src="docs/screenshots/mobile-light-iphone.png" width="250" alt="Light homepage with the blue knot"></a></td>
   </tr>
 </table>
 
-Try the flow: **See the work** → browse project screenshots → open **Ask about my work** → ask **Show me his AI projects**. The assistant can return sources and a button to the relevant project. The header also links to experience, skills, the résumé, and contact details; the theme button switches between light and dark. The chat screenshot shows the initial interface; live answers depend on provider availability and quota.
+## Selected work
 
-## Design and type
+Hover over a project or use the arrow keys to switch previews. On mobile, choose a project from the menu above the gallery. Select any screenshot to see it at full size.
 
-The visual direction is inspired by [Grunge on ThemeWagon](https://preview.themewagon.com/grunge/). The layout, record artwork, and texture are implemented for this portfolio; no template code or assets are copied.
+[![Desktop project gallery with The Daily Supply selected and all seven projects listed](docs/screenshots/desktop-projects.jpg)](https://karthikeyan-r-v-portfolio.netlify.app/#projects)
 
-Fonts are hosted locally through `next/font/local`: [Anton](src/app/fonts/anton-OFL.txt) for condensed display type, [Rubik Dirt](src/app/fonts/rubikdirt-OFL.txt) for distressed headlines, and [DM Sans](src/app/fonts/dmsans-OFL.txt) for body copy. The linked SIL Open Font License files are included alongside the fonts.
+[The Daily Supply](https://github.com/KarthikeyanRV2601/agentic-ai-commerce) comes first. The storefront and shopping assistant share a bag, so you can add items in chat and review them at checkout. The Python and SQLite demo also covers coupons and reporting. Payments are simulated. [See where the gallery images came from](docs/daily-supply-media.md).
+
+## Design
+
+The [animated knot](src/app/_portfolio/Thread.tsx) uses the Canvas API. It responds to the pointer, pauses offscreen, and respects reduced motion. The homepage uses locally hosted [DM Sans](src/app/fonts/dmsans-OFL.txt) and a system serif for the italic text.
+
+To refresh the phone gallery, replace the six [mobile captures](docs/screenshots/mobile) and run `node scripts/render-phone-mockups.mjs` after installing dependencies.
 
 ## Run locally
 
@@ -105,7 +101,7 @@ Use a Node-capable Next.js host, such as Vercel or a server running `npm run bui
 - `src/app/data/experience.json`: employment history.
 - `src/app/data/resume.json`: education, certifications, and résumé content.
 - `public/KarthikeyanRV_Resume.pdf`: downloadable résumé.
-- `src/app/data/site.json`: `showBlogs` temporarily disables Blogs without deleting its content.
+- `src/app/data/blogs.json` retains the blog content while the blog section is hidden.
 
 ## Contact form
 

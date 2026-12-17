@@ -2,16 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const display = localFont({
-  src: "./fonts/Anton-Regular.ttf",
-  variable: "--font-display",
-  display: "swap",
-});
-const grunge = localFont({
-  src: "./fonts/RubikDirt-Regular.ttf",
-  variable: "--font-grunge",
-  display: "swap",
-});
 const body = localFont({
   src: "./fonts/DMSans.ttf",
   variable: "--font-body",
@@ -34,7 +24,7 @@ export default function RootLayout({
       <head>
         <link rel="icon" type="image/svg+xml" href="/resources/logoblack.svg" />
       </head>
-      <body className={`${display.variable} ${grunge.variable} ${body.variable} pw-dark-mode`}>
+      <body className={`${body.variable} pw-dark-mode`}>
         {children}
       </body>
     </html>
